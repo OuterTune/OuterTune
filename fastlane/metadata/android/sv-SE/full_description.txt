@@ -1,0 +1,21 @@
+<p><i>OuterTune</i> är en vidareutvecklad förgrening av <a href="https://github.com/z-huang/InnerTune" target="_blank" rel="nofollow noopener">InnerTune</a>. Programmet är både en lokal mediaspelare och en klient för YouTube Music.</p>
+
+<p><br><b>Funktioner:</b></p>
+<ul>
+<li>Klient för YouTube Music med låthämtning (offlineuppspelning), bakgrundsuppspelning, inga annonser och kontosynkronisering</li>
+<li>Uppspelning av lokala ljudfiler (MP3, OGG, FLAC osv.)</li>
+<li>Egen taggextraherare i stället för MediaStores bristfälliga metadataextraherare. Exempelvis visas nu taggar som avgränsas med omvänt snedstreck korrekt.</li>
+<li>Spela lokala låtar och låtar från YouTube Music samtidigt</li>
+<li>Ny integrerad biblioteksvy</li>
+<li>Flera köer</li>
+<li>Synkroniserade låttexter och stöd för ordvisa karaoketexter (t.ex. LRC och TTML)</li>
+<li>Ljudnormalisering, justering av tempo och tonhöjd samt andra ljudeffekter</li>
+<li>Stöd för Android Auto</li>
+</ul>
+
+<p><br><b>Observera:</b></p>
+<ul>
+<li>Android 8 (Oreo) och senare stöds. Appen kan fungera på Android 7.x, men den versionen stöds inte officiellt.</li>
+<li>OuterTune befinner sig i en ”stabil betafas”. Appen kan användas som huvudsaklig musikspelare, men fel, ofullständiga funktioner eller annat oväntat beteende kan förekomma. Rapportera problem på vår GitHub-sida!</li>
+<li>Besök vår wiki för vanliga frågor, guider och handböcker: <a href="https://github.com/OuterTune/OuterTune/wiki/Frequently-Asked-Questions-(FAQ)">https://github.com/OuterTune/OuterTune/wiki/Frequently-Asked-Questions-(FAQ)</a></li>
+</ul>

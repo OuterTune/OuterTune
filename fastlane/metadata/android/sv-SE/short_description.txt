@@ -1,1 +1,1 @@
-Material 3-musikspelare med stöd för lokala filer och YouTube Music
+Lokal musikspelare med Material 3 och klient för YouTube Music
