@@ -21,6 +21,7 @@ import com.dd3boh.outertune.db.entities.Song
 import com.dd3boh.outertune.db.entities.SongAlbumMap
 import com.dd3boh.outertune.extensions.reversed
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 
 /*
@@ -91,18 +92,27 @@ interface AlbumsDao : ArtistsDao {
     )
     fun safeDeleteAlbum(albumId: String)
 
-    @Transaction
-    @Query("""
-        SELECT album.*, count(song.dateDownload) downloadCount
-        FROM album
-            LEFT JOIN song ON song.albumId = album.id
-        WHERE album.id = :albumId
-        GROUP BY album.id
-    """)
-    fun albumWithSongs(albumId: String): Flow<AlbumWithSongs?>
+    fun albumWithSongs(albumId: String): Flow<AlbumWithSongs?> = combine(
+        album(albumId),
+        albumSongs(albumId)
+    ) { album, songs ->
+        album?.let { AlbumWithSongs(it.album, it.artists, songs, it.downloadCount) }
+    }
 
     @Transaction
-    @Query("SELECT song.* FROM song JOIN song_album_map ON song.id = song_album_map.songId WHERE song_album_map.albumId = :albumId")
+    @Query(
+        """
+        SELECT song.* FROM song
+        JOIN song_album_map ON song.id = song_album_map.songId
+        WHERE song_album_map.albumId = :albumId
+        ORDER BY
+            CASE WHEN song.discNumber IS NULL OR song.discNumber <= 0 THEN 1 ELSE song.discNumber END ASC,
+            CASE WHEN song.trackNumber IS NULL OR song.trackNumber <= 0 THEN 2147483647 ELSE song.trackNumber END ASC,
+            CASE WHEN song_album_map.`index` IS NULL OR song_album_map.`index` <= 0 THEN 2147483647 ELSE song_album_map.`index` END ASC,
+            song.title COLLATE NOCASE ASC,
+            song.id ASC
+        """
+    )
     fun albumSongs(albumId: String): Flow<List<Song>>
 
     @Transaction
