@@ -20,16 +20,6 @@ data class AlbumWithSongs(
         )
     )
     val artists: List<ArtistEntity>,
-    @Relation(
-        entity = SongEntity::class,
-        entityColumn = "id",
-        parentColumn = "id",
-        associateBy = Junction(
-            value = SortedSongAlbumMap::class,
-            parentColumn = "albumId",
-            entityColumn = "songId"
-        )
-    )
     val songs: List<Song>,
     val downloadCount: Int,
 )
