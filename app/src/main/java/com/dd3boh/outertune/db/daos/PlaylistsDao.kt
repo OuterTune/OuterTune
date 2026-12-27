@@ -70,6 +70,9 @@ interface PlaylistsDao {
     @Query("SELECT * FROM playlist_song_map WHERE songId = :songId")
     fun songMapsToPlaylist(songId: String): List<PlaylistSongMap>
 
+    @Query("SELECT * FROM playlist_song_map WHERE playlistId = :playlistId AND songId IN (:songIds) ORDER BY position DESC")
+    fun playlistSongMaps(playlistId: String, songIds: List<String>): List<PlaylistSongMap>
+
     @Query("SELECT * FROM playlist_song_map WHERE playlistId = :playlistId AND position >= :from ORDER BY position")
     fun songMapsToPlaylist(playlistId: String, from: Int): List<PlaylistSongMap>
 
@@ -156,6 +159,18 @@ interface PlaylistsDao {
                     position = position++
                 )
             )
+        }
+    }
+
+    /**
+     * Remove songs from a playlist. Songs are removed from the highest position to the lowest so the
+     * positions of the remaining songs stay contiguous.
+     */
+    @Transaction
+    fun removeSongsFromPlaylist(playlistId: String, songIds: List<String>) {
+        playlistSongMaps(playlistId, songIds).forEach { map ->
+            move(playlistId, map.position, Int.MAX_VALUE)
+            delete(map.copy(position = Int.MAX_VALUE))
         }
     }
 
