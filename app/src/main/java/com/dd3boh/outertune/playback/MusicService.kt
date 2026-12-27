@@ -522,6 +522,7 @@ class MusicService : MediaLibraryService(),
 
     suspend fun saveQueueToDisk(currentPosition: Long) {
         val data = queueBoard.value.getAllQueues()
+        if (data.isEmpty()) return
         data.last().lastSongPos = currentPosition
         database.updateAllQueues(data)
     }
