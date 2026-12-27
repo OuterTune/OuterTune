@@ -113,8 +113,12 @@ interface DatabaseDao : SongsDao, AlbumsDao, ArtistsDao, PlaylistsDao, QueueDao 
     @Transaction
     fun insert(mediaMetadata: MediaMetadata, block: (SongEntity) -> SongEntity = { it }) {
         if (insert(mediaMetadata.toSongEntity().let(block)) == -1L) return
-        mediaMetadata.artists.forEachIndexed { index, artist ->
+        // song_artist_map has a composite primary key, skip artists that resolve to the same id
+        val linkedArtistIds = HashSet<String>()
+        var artistPosition = 0
+        for (artist in mediaMetadata.artists) {
             val artistId = artist.id ?: artistByName(artist.name)?.id ?: ArtistEntity.generateArtistId()
+            if (!linkedArtistIds.add(artistId)) continue
             insert( // TODO: use upsert???
                 ArtistEntity(
                     id = artistId,
@@ -125,12 +129,16 @@ interface DatabaseDao : SongsDao, AlbumsDao, ArtistsDao, PlaylistsDao, QueueDao 
                 SongArtistMap(
                     songId = mediaMetadata.id,
                     artistId = artistId,
-                    position = index
+                    position = artistPosition++
                 )
             )
         }
-        mediaMetadata.genre?.forEachIndexed { index, genre ->
+        // same for song_genre_map
+        val linkedGenreIds = HashSet<String>()
+        var genrePosition = 0
+        for (genre in mediaMetadata.genre.orEmpty()) {
             val genreId = genreByName(genre.title)?.id ?: GenreEntity.generateGenreId()
+            if (!linkedGenreIds.add(genreId)) continue
             insert( // TODO: use upsert???
                 GenreEntity(
                     id = genreId,
@@ -141,7 +149,7 @@ interface DatabaseDao : SongsDao, AlbumsDao, ArtistsDao, PlaylistsDao, QueueDao 
                 SongGenreMap(
                     songId = mediaMetadata.id,
                     genreId = genreId,
-                    index = index
+                    index = genrePosition++
                 )
             )
         }

@@ -336,26 +336,29 @@ class LocalMediaScanner(val context: Context, scannerImpl: ScannerImpl) {
                     unlinkSongAlbums(songToUpdate.id)
                     unlinkSongGenres(songToUpdate.id)
 
-                    artistsToDo.forEachIndexed { index, item ->
+                    // song_artist_map and song_genre_map have composite primary keys, skip duplicates
+                    val linkedArtistIds = HashSet<String>()
+                    var artistPosition = 0
+                    artistsToDo.forEach { item ->
+                        val artistId = item.first?.id ?: item.second.id
+                        if (!linkedArtistIds.add(artistId)) return@forEach
                         if (item.first == null) {
                             // artist does not exist in db, add it then link it
                             insert(item.second)
-                            insert(SongArtistMap(songToUpdate.id, item.second.id, index))
-                        } else {
-                            // artist does  exist in db, link to it
-                            insert(SongArtistMap(songToUpdate.id, item.first!!.id, index))
                         }
+                        insert(SongArtistMap(songToUpdate.id, artistId, artistPosition++))
                     }
 
-                    genreToDo.forEachIndexed { index, item ->
+                    val linkedGenreIds = HashSet<String>()
+                    var genrePosition = 0
+                    genreToDo.forEach { item ->
+                        val genreId = item.first?.id ?: item.second.id
+                        if (!linkedGenreIds.add(genreId)) return@forEach
                         if (item.first == null) {
                             // genre does not exist in db, add it then link it
                             insert(item.second)
-                            insert(SongGenreMap(songToUpdate.id, item.second.id, index))
-                        } else {
-                            // genre does exist in db, link to it
-                            insert(SongGenreMap(songToUpdate.id, item.first!!.id, index))
                         }
+                        insert(SongGenreMap(songToUpdate.id, genreId, genrePosition++))
                     }
 
                     albumToDo?.let { album ->
@@ -807,13 +810,21 @@ class LocalMediaScanner(val context: Context, scannerImpl: ScannerImpl) {
                 val genresList = ArrayList<GenreEntity>()
 
 
-                artist.split(ARTIST_SEPARATORS).forEach { artistVal ->
-                    artistList.add(ArtistEntity(ArtistEntity.generateArtistId(), artistVal))
-                }
+                artist.split(ARTIST_SEPARATORS)
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() }
+                    .distinctBy { it.lowercase() }
+                    .forEach { artistVal ->
+                        artistList.add(ArtistEntity(ArtistEntity.generateArtistId(), artistVal))
+                    }
 
-                genre?.split(ARTIST_SEPARATORS)?.forEach { genreVal ->
-                    genresList.add(GenreEntity(GenreEntity.generateGenreId(), genreVal))
-                }
+                genre?.split(ARTIST_SEPARATORS)
+                    ?.map { it.trim() }
+                    ?.filter { it.isNotEmpty() }
+                    ?.distinctBy { it.lowercase() }
+                    ?.forEach { genreVal ->
+                        genresList.add(GenreEntity(GenreEntity.generateGenreId(), genreVal))
+                    }
                 val albumID = AlbumEntity.generateAlbumId()
                 val albumEntity = if (album != null) AlbumEntity(
                     id = albumID,
