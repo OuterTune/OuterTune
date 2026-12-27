@@ -12,12 +12,13 @@ package com.dd3boh.outertune.ui.menu
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -96,18 +97,18 @@ fun LazyGridScope.GridMenuItem(
         Column(
             modifier = modifier
                 .clip(ShapeDefaults.Large)
-                .height(GridMenuItemHeight)
+                .heightIn(min = GridMenuItemHeight)
                 .clickable(
                     enabled = enabled,
                     onClick = onClick
                 )
                 .alpha(if (enabled) 1f else 0.5f)
-                .padding(12.dp)
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)
         ) {
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
+                    .fillMaxWidth(),
                 contentAlignment = Alignment.Center,
                 content = icon
             )
@@ -230,16 +231,16 @@ fun LazyGridScope.SleepTimerGridMenu(
         Column(
             modifier = modifier
                 .clip(ShapeDefaults.Large)
-                .height(GridMenuItemHeight)
+                .heightIn(min = GridMenuItemHeight)
                 .clickable(
                     onClick = onClick
                 )
-                .padding(12.dp)
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)
         ) {
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
+                    .fillMaxWidth(),
                 contentAlignment = Alignment.Center,
                 content = {
                     Icon(
