@@ -110,7 +110,8 @@ fun DefaultDialog(
             Column(
                 horizontalAlignment = horizontalAlignment,
                 modifier = modifier
-                    .padding(8.dp)
+                    .padding(horizontal = 8.dp)
+                    .padding(top = 24.dp, bottom = 8.dp)
                     .verticalScroll(rememberScrollState())
             ) {
                 if (icon != null) {
@@ -142,7 +143,7 @@ fun DefaultDialog(
                 content()
 
                 if (buttons != null) {
-                    Spacer(Modifier.height(24.dp))
+                    Spacer(Modifier.height(16.dp))
 
                     Row(
                         modifier = Modifier.align(Alignment.End)
