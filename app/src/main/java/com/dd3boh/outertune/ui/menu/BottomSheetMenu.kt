@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ShapeDefaults
@@ -70,7 +69,9 @@ fun BottomSheetMenu(
             },
             sheetState = state.sheetState,
             dragHandle = null,
-            contentWindowInsets = { WindowInsets.safeDrawing },
+            // Menu content already applies its own bottom system bar padding (see GridMenu callers).
+            // Passing safeDrawing here adds a top/horizontal inset and doubles the bottom inset.
+            contentWindowInsets = { WindowInsets(0) },
             modifier = modifier
                 .fillMaxHeight()
 
