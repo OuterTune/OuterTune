@@ -20,6 +20,7 @@ import com.dd3boh.outertune.extensions.reversed
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import java.text.Collator
 
 
 /*
@@ -95,7 +96,7 @@ interface PlaylistsDao {
     fun playlists(filter: PlaylistFilter, sortType: PlaylistSortType, descending: Boolean, variant: Int = 0): Flow<List<Playlist>> {
         val orderBy = when (sortType) {
             PlaylistSortType.CREATE_DATE -> "p.rowId ASC"
-            PlaylistSortType.NAME -> "p.name COLLATE NOCASE ASC"
+            PlaylistSortType.NAME -> "p.rowId ASC" // sorted below with java.text.Collator, SQLite NOCASE is ASCII-only
             PlaylistSortType.SONG_COUNT -> "songCount ASC"
         }
 
@@ -124,7 +125,15 @@ interface PlaylistsDao {
             ORDER BY $orderBy
         """)
 
-        return _getPlaylists(query).map{ it.reversed(descending) }
+        return _getPlaylists(query).map { list ->
+            val ordered = if (sortType == PlaylistSortType.NAME) {
+                val collator = Collator.getInstance()
+                list.sortedWith { a, b -> collator.compare(a.playlist.name, b.playlist.name) }
+            } else {
+                list
+            }
+            ordered.reversed(descending)
+        }
     }
 
     fun playlistInLibraryAsc() = playlists(PlaylistFilter.LIBRARY, PlaylistSortType.CREATE_DATE, false)
