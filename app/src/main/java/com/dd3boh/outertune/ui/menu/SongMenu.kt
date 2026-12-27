@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -88,10 +89,12 @@ fun SongMenu(
     val playerConnection = LocalPlayerConnection.current ?: return
     val queueBoard by playerConnection.queueBoard.collectAsState()
 
-    val song = originalSong
-    val download by LocalDownloadUtil.current.getDownload(originalSong.id).collectAsState(initial = null)
+    val songFlow = remember(originalSong.id) { database.song(originalSong.id) }
+    val librarySong by songFlow.collectAsState(initial = originalSong)
+    val song = librarySong ?: originalSong
+    val download by LocalDownloadUtil.current.getDownload(song.id).collectAsState(initial = null)
 
-    val currentFormatState = database.format(originalSong.id).collectAsState(initial = null)
+    val currentFormatState = database.format(song.id).collectAsState(initial = null)
     val currentFormat = currentFormatState.value
 
     var showEditDialog by rememberSaveable {
