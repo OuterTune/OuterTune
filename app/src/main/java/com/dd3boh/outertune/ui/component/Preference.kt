@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.RadioButton
@@ -23,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
@@ -37,16 +39,16 @@ fun PreferenceEntry(
     content: (@Composable () -> Unit)? = null,
     icon: (@Composable () -> Unit)? = null,
     trailingContent: (@Composable () -> Unit)? = null,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     isEnabled: Boolean = true,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .clickable(
-                enabled = isEnabled,
-                onClick = onClick
+            .then(
+                if (onClick != null) Modifier.clickable(enabled = isEnabled, onClick = onClick)
+                else Modifier
             )
             .alpha(if (isEnabled) 1f else 0.5f)
             .padding(horizontal = 16.dp, vertical = 16.dp)
@@ -183,18 +185,23 @@ fun SwitchPreference(
     onCheckedChange: (Boolean) -> Unit
 ) {
     PreferenceEntry(
-        modifier = modifier,
+        modifier = modifier.toggleable(
+            value = checked,
+            enabled = isEnabled,
+            role = Role.Switch,
+            onValueChange = onCheckedChange
+        ),
         title = title,
         description = description,
         icon = icon,
         trailingContent = {
             Switch(
                 checked = checked,
-                onCheckedChange = onCheckedChange,
+                onCheckedChange = null,
                 enabled = isEnabled
             )
         },
-        onClick = { onCheckedChange(!checked) },
+        onClick = null,
         isEnabled = isEnabled
     )
 }
